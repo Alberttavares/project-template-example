@@ -1,0 +1,34 @@
+name: Github Update Head Branch
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]  
+    # Gatilho: roda quando PR é aberto, reaberto ou recebe novos commits (synchronize)
+
+jobs:
+  update-head-branch:
+    runs-on: ubuntu-latest  
+    # Define o ambiente de execução como Ubuntu
+
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ secrets.ADAPTI_BOT_TOKEN }}  
+          # Faz checkout do código usando o token do bot, garantindo permissões de escrita
+
+      - name: Atualizar branch do PR com base
+        if: ${{ github.base_ref == 'develop' || github.base_ref == 'main' }}  
+        # Executa apenas se a branch base for develop ou main
+        run: |
+          git fetch  
+          # Atualiza informações do repositório remoto
+          git checkout ${{ github.head_ref }}  
+          # Vai para a branch do PR
+          git config --global user.email "github@adapti.info"  
+          git config --global user.name "AdaptiBot"  
+          # Configura nome e email do bot para commits automáticos
+          git merge origin/${{ github.base_ref }}  
+          # Faz merge da branch base (develop/main) na branch do PR
+          git push origin ${{ github.head_ref }}  
+          # Atualiza a branch do PR no repositório remoto
+
